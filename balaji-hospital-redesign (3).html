@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Action Medical Institute: working prototype</title>
+<meta name="claude:search" content="Working prototype of a multi speciality hospital patient app and staff screens. A patient books a visit and gets a token. Reception, nurse and doctor decks update the patient's status. Teal header, red SOS button, clinic queue app.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFBFB;--surf:#fff;--ink:#16302E;--mute:#5B6F6C;--teal:#0C8282;--line:#D6E0DD;--red:#FF0024;--alert:#C23B4E;--in:#E04E00;--busy:#B86E00;--amber-bg:#FBF1DC;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101A19;--surf:#182827;--ink:#E8F1EF;--mute:#9DB3AF;--line:#2A4442;--in:#FF8A4D;--busy:#F2B04C;--alert:#F0788A;--amber-bg:#3A2E15}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif}
+header{background:var(--teal);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
+header::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--teal);z-index:6}
+.hd{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:10px;line-height:1.1}
+.sun{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#FFC24A,#F26A1B);flex:none}
+.logo small{display:block;font-size:.7rem;opacity:.9}.logo b{font-size:1.15rem}
+.sos{background:var(--red);color:#fff;border-radius:99px;padding:6px 16px;font-weight:700;text-decoration:none;font-size:.95rem}
+main{max-width:1100px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.col{max-width:430px;margin:0 auto}
+h2{font-size:1.5rem;margin:0 0 14px}h3{margin:0 0 10px;font-size:1.15rem}
+button,select,input{font:inherit;color:inherit}
+.btn{width:100%;min-height:48px;background:var(--teal);color:#fff;border:0;border-radius:12px;font-weight:600;cursor:pointer;padding:12px 18px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.fit{width:auto}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+label{font-weight:600;font-size:.95rem}
+select,input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf);margin:6px 0 14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.doc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+.doc small,.mute{color:var(--mute)}.doc small{display:block;font-size:.9rem}
+.st{font-weight:600;font-size:.95rem;white-space:nowrap}.in{color:var(--in)}.busy{color:var(--busy)}.off{color:var(--alert)}
+.token{background:var(--teal);color:#fff;border:2px dashed #fff;outline:1px solid var(--teal);border-radius:16px;padding:16px;text-align:center;margin-bottom:12px}
+.token b{display:block;font-size:3.4rem;line-height:1.05;font-weight:700}.token .room{font-size:1.5rem;font-weight:700}
+.step{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;background:var(--surf)}
+.step.now{background:var(--teal);color:#fff;border-color:var(--teal)}
+.chip{border:1px solid currentColor;border-radius:99px;padding:1px 10px;font-size:.85rem;font-weight:600;background:var(--surf);color:var(--mute)}
+.step.now .chip{color:var(--busy)}.chip.done{color:var(--teal)}
+.banner{border:1px solid var(--alert);color:var(--alert);background:var(--surf);border-radius:12px;padding:12px;margin-bottom:12px;font-weight:600}
+.msg{background:var(--amber-bg);border:1px solid var(--busy);border-radius:12px;padding:12px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qc{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}@media(max-width:760px){.split{grid-template-columns:1fr}}
+#toast{position:fixed;left:0;right:0;bottom:calc(80px + env(safe-area-inset-bottom,0px));text-align:center;font-weight:600;color:var(--teal);pointer-events:none}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{min-height:62px;background:none;border:0;color:var(--mute);font-weight:600;cursor:pointer}
+nav button[aria-selected=true]{color:var(--teal);box-shadow:inset 0 3px 0 var(--teal)}
+</style></head><body>
+<header><div class="hd"><div class="logo"><span class="sun" aria-hidden="true"></span><div><small>Sri Balaji</small><b>Action Medical Institute</b><small>Multi-Speciality Hospital</small></div></div><a class="sos" href="tel:102">SOS 102</a></div></header>
+<main id="view" aria-live="polite"></main><div id="toast" role="status"></div>
+<nav><div id="tabs" role="tablist"></div></nav>
+<script>
+const DOCS=[{n:"Dr. A. Sharma",s:"General Medicine",r:12,f:2,st:"in"},{n:"Dr. R. Das",s:"General Medicine",r:14,f:2,st:"busy"},{n:"Dr. P. Gogoi",s:"Orthopaedics",r:21,f:3,st:"in"},{n:"Dr. S. Kaur",s:"Paediatrics",r:5,f:1,st:"off"},{n:"Dr. M. Iyer",s:"Cardiology",r:31,f:4,st:"busy"},{n:"Dr. N. Bora",s:"Gynaecology",r:8,f:1,st:"in"}];
+const LBL={in:"In OPD",busy:"With patient",off:"On leave"};
+const specs=[...new Set(DOCS.map(d=>d.s))];
+const STEPS=["Booked","Room assigned","Arrived, nurse has your file","Doctor has called you in"];
+const TABS=["Patient","Reception","Nurse","Doctor"];
+let P=[],n=100,tab="Patient",pv="home",sp=specs[0],alerts=[],notes=[],help=false;
+const $=id=>document.getElementById(id);
+const toast=t=>{$("toast").textContent=t;clearTimeout(window._t);window._t=setTimeout(()=>$("toast").textContent="",3000)};
+const me=()=>P[P.length-1],sIdx=p=>({reg:0,ass:1,arr:2,done:3})[p.st];
+const go=t=>{tab=t;draw();scrollTo(0,0)};
+const empty=t=>`<p class="mute">${t}</p>`;
+function draw(){
+$("tabs").innerHTML=TABS.map(t=>`<button role="tab" aria-selected="${t==tab}" onclick="go('${t}')">${t}</button>`).join("");
+let h="";const p=me();
+if(tab=="Patient"){
+if(pv=="home")h=`<div class="col"><div class="card"><h3>Doctors today</h3><label for="sp">Speciality</label><select id="sp" onchange="sp=this.value;draw()">${specs.map(s=>`<option${s==sp?" selected":""}>${s}</option>`).join("")}</select>${DOCS.filter(d=>d.s==sp).map(d=>`<div class="doc"><div><b>${d.n}</b><small>Room ${d.r}, floor ${d.f}</small></div><span class="st ${d.st}">${LBL[d.st]}</span></div>`).join("")}<small class="mute">Sample data for this project.</small></div><button class="btn" onclick="pv='${p?"token":"book"}';draw()">${p?"View my token":"Book a visit"}</button><details class="card" style="margin-top:12px"><summary><b>Estimated costs</b></summary><p>OPD consultation: Rs 500 to Rs 800<br>Basic blood panel: Rs 600 to Rs 1,200<br>X-ray, single view: Rs 400 to Rs 700</p><small class="mute">Placeholder figures.</small></details></div>`;
+else if(pv=="book")h=`<div class="col"><h2>Book a visit</h2><label for="kn">Your name</label><input id="kn" placeholder="Type your name" autocomplete="off"><label for="ks">Speciality</label><select id="ks">${specs.map(s=>`<option${s==sp?" selected":""}>${s}</option>`).join("")}</select><button class="btn" onclick="book()">Book and get token</button><div class="row"><button class="btn ghost" onclick="pv='home';draw()">Back</button></div></div>`;
+else if(!p)h=`<div class="col">${empty("No token yet.")}<button class="btn" onclick="pv='book';draw()">Book a visit</button></div>`;
+else{const i=sIdx(p),msg=["Your file is with reception. We are assigning your room.","Go to Room "+p.d.r+", floor "+p.d.f+". The nurse is expecting you.","The nurse has your file. The doctor will call you in shortly.","The doctor has called you in. Please go inside."][i];
+h=`<div class="col">${help?`<div class="banner">Reception has been alerted. Staff will come to you.</div>`:""}<div class="token"><small>Your token</small><b>${p.t}</b><div>${p.name}</div><div class="room">Room ${p.d.r}, floor ${p.d.f}</div><small>${p.d.s}</small></div>${STEPS.map((x,k)=>`<div class="step${k==i?" now":""}"><span>${x}</span><span class="chip${k<i?" done":""}">${k<i?"Done":k==i?"Now":"Next"}</span></div>`).join("")}<p><b>${msg}</b></p><div class="row"><button class="btn ghost" onclick="needHelp()">Need help?</button><button class="btn ghost" onclick="P=[];help=false;pv='home';draw()">Start over</button></div></div>`}}
+else if(tab=="Reception"){const q=P.filter(x=>x.st=="reg");
+h=`<div class="split"><div><h2>Reception queue</h2>${q.map(x=>`<div class="card qc"><div><b>${x.t} ${x.name}</b><small class="mute" style="display:block">${x.d.s}</small></div><button class="btn fit" onclick="setSt('${x.t}','ass','Room assigned. Nurse deck alerted.')">Assign to Room ${x.d.r}</button></div>`).join("")||empty("No patients waiting for a room. Book one on the Patient deck.")}</div><div class="card"><h3>Alerts</h3>${alerts.map(a=>`<p class="off"><b>${a}</b></p><button class="btn ghost" onclick="alerts=[];draw();toast('Staff sent to help.')">Send staff</button>`).join("")||empty("No alerts.")}</div></div>`}
+else if(tab=="Nurse"){const a=P.filter(x=>x.st=="ass");
+h=`<h2>Patients arriving</h2>${notes.map(m=>`<div class="msg"><b>${m}</b><button class="btn ghost fit" onclick="notes=[];draw()">Got it</button></div>`).join("")}${a.map(x=>`<div class="card qc"><div><b>${x.t} ${x.name}</b><small class="mute" style="display:block">Room ${x.d.r}, ${x.d.s}</small></div><button class="btn fit" onclick="setSt('${x.t}','arr','Arrival confirmed. Patient deck updated.')">Confirm arrival</button></div>`).join("")||empty("No patients on the way. Assign a room on the Reception deck.")}`}
+else{const a=P.filter(x=>x.st=="arr");
+h=`<h2>Next patient</h2>${a.map(x=>`<div class="card"><h3>${x.t}: ${x.name}</h3><p class="mute">Reason for visit: ${x.d.s}<br>Nurse has confirmed arrival.<br>Outside prescription: attached here if scanned at reception.<br>Nurse notes: none yet.</p><div class="row"><button class="btn" onclick="setSt('${x.t}','done','Patient called in.')">Call in patient</button><button class="btn ghost" onclick="notes.push('Doctor: please prepare the next patient');toast('Message sent to the nurse.')">Message nurse</button></div></div>`).join("")||empty("No patient waiting. Confirm an arrival on the Nurse deck.")}`}
+$("view").innerHTML=h}
+function book(){const name=$("kn").value.trim();if(!name){toast("Please type your name first.");return}
+sp=$("ks").value;const d=DOCS.find(x=>x.s==sp&&x.st!="off")||DOCS.find(x=>x.s==sp);
+P.push({t:"T-"+(++n),name,d,st:"reg"});help=false;pv="token";toast("Booked. Reception has your file.");draw()}
+function needHelp(){help=true;if(!alerts.length)alerts.push("Patient needs help");toast("Reception has been alerted.");draw()}
+function setSt(t,s,m){P.find(x=>x.t==t).st=s;toast(m);draw()}
+draw();
+</script></body></html>
